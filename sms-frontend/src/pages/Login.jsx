@@ -34,19 +34,17 @@ export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
-    setTimeout(() => {
-      const result = login(username, password);
-      if (result.success) {
-        navigate('/dashboard');
-      } else {
-        setError(result.message);
-        setLoading(false);
-      }
-    }, 800);
+    const result = await login(username, password);
+    if (result.success) {
+      navigate('/dashboard');
+    } else {
+      setError(result.message);
+      setLoading(false);
+    }
   };
 
   const inputGroupClass = (field) =>

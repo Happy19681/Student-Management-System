@@ -9,26 +9,29 @@ export function AuthProvider({ children }) {
     return stored ? JSON.parse(stored) : null;
   });
 
-  const login = useCallback((username, password) => {
-    const found = authenticate(username, password);
-    if (found) {
-      const userData = { id: found.id, username: found.username, role: found.role, name: found.name, avatar: found.avatar || '' };
-      localStorage.setItem('sms_user', JSON.stringify(userData));
-      setUser(userData);
+  const login = useCallback(async (username, password) => {
+    const result = await authenticate(username, password);
+    if (result.success) {
+      setUser(result.user);
       return { success: true };
     }
-    return { success: false, message: 'Invalid username or password' };
+    return result;
   }, []);
 
   const logout = useCallback(() => {
     localStorage.removeItem('sms_user');
+    localStorage.removeItem('sms_token');
     setUser(null);
   }, []);
 
-  const updateProfile = useCallback((updates) => {
-    const result = updateUserProfile(user.id, updates);
+  const updateProfile = useCallback(async (updates) => {
+    const result = await updateUserProfile(user?.id, updates);
     if (result) {
-      const updatedUser = { ...user, name: result.name, avatar: result.avatar || '' };
+      const updatedUser = {
+        ...user,
+        name: result.name || user.name,
+        avatar: result.avatar || user.avatar || ''
+      };
       localStorage.setItem('sms_user', JSON.stringify(updatedUser));
       setUser(updatedUser);
       return { success: true };

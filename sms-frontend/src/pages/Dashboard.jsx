@@ -60,12 +60,15 @@ export default function Dashboard() {
   const [greeting, setGreeting] = useState('');
 
   useEffect(() => {
-    setStats(getDashboardStats());
-    setRecentStudents(getStudents().slice(-5).reverse());
-    const today = new Date().toISOString().split('T')[0];
-    setTodayAttendance(getAttendanceByDate(today));
-    const h = new Date().getHours();
-    setGreeting(h < 12 ? 'Good Morning' : h < 18 ? 'Good Afternoon' : 'Good Evening');
+    (async () => {
+      setStats(await getDashboardStats());
+      const students = await getStudents();
+      setRecentStudents(students.slice(-5).reverse());
+      const today = new Date().toISOString().split('T')[0];
+      setTodayAttendance(await getAttendanceByDate(today));
+      const h = new Date().getHours();
+      setGreeting(h < 12 ? 'Good Morning' : h < 18 ? 'Good Afternoon' : 'Good Evening');
+    })();
   }, []);
 
   if (!stats) return <div className="text-center py-12 text-text-secondary">Loading dashboard...</div>;

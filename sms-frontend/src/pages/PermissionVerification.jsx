@@ -19,12 +19,13 @@ export default function PermissionVerification() {
   const [results, setResults] = useState({});
   const [allChecked, setAllChecked] = useState(false);
 
-  useEffect(() => { setClasses(getClasses()); }, []);
+  useEffect(() => { (async () => setClasses(await getClasses()))(); }, []);
 
-  const loadAbsentStudents = () => {
+  const loadAbsentStudents = async () => {
     if (!selectedClass || !date) return;
     setAllChecked(false); setResults({});
-    setAbsentStudents(getAttendanceByClassAndDate(selectedClass, date).filter(s => s.attendanceStatus === 'Absent'));
+    const data = await getAttendanceByClassAndDate(selectedClass, date);
+    setAbsentStudents(data.filter(s => s.attendanceStatus === 'Absent'));
   };
   useEffect(() => { loadAbsentStudents(); }, [selectedClass, date]);
 
@@ -33,7 +34,7 @@ export default function PermissionVerification() {
     setChecking(prev => ({ ...prev, [student.id]: true }));
     const r = await simulatePermissionAPI(student.id, student.name);
     setChecking(prev => ({ ...prev, [student.id]: false }));
-    updateAttendanceStatus(student.attendanceId, r.hasPermission ? 'On Permission' : 'Absent');
+    await updateAttendanceStatus(student.attendanceId, r.hasPermission ? 'On Permission' : 'Absent');
     setResults(prev => ({ ...prev, [student.id]: { status: r.hasPermission ? 'On Permission' : 'Absent', message: r.message } }));
   };
 

@@ -10,9 +10,8 @@ export default function Reports() {
   const [allAttendance, setAllAttendance] = useState([]);
   const [view, setView] = useState('summary');
 
-  useEffect(() => { setClasses(getClasses()); setAllAttendance(getAllAttendance()); }, []);
-  const generateReport = () => setReport(getAttendanceReport(classFilter, dateFrom, dateTo));
-  useEffect(() => { generateReport(); }, [classFilter, dateFrom, dateTo]);
+  useEffect(() => { (async () => { setClasses(await getClasses()); setAllAttendance(await getAllAttendance()); })(); }, []);
+  useEffect(() => { (async () => { setReport(await getAttendanceReport(classFilter, dateFrom, dateTo)); })(); }, [classFilter, dateFrom, dateTo]);
 
   const totalRecords = allAttendance.length;
   const presentCount = allAttendance.filter(a => a.status === 'Present').length;

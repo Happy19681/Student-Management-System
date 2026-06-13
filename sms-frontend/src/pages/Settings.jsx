@@ -46,26 +46,28 @@ export default function Settings() {
   const [resetting, setResetting] = useState(false);
 
   useEffect(() => {
-    const s = getSchoolSettings();
-    setSchool(s);
-    setAvatarPreview(user?.avatar || '');
-    setProfileName(user?.name || '');
+    (async () => {
+      const s = await getSchoolSettings();
+      setSchool(s);
+      setAvatarPreview(user?.avatar || '');
+      setProfileName(user?.name || '');
+    })();
   }, [user]);
 
-  const handleProfileSave = (e) => { e.preventDefault(); updateProfile({ name: profileName, avatar: avatarPreview }); setProfileSaved(true); setTimeout(() => setProfileSaved(false), 3000); };
+  const handleProfileSave = async (e) => { e.preventDefault(); await updateProfile({ name: profileName, avatar: avatarPreview }); setProfileSaved(true); setTimeout(() => setProfileSaved(false), 3000); };
   const handleAvatarFile = (dataUrl) => setAvatarPreview(dataUrl);
-  const handleRemoveAvatar = () => { setAvatarPreview(''); updateProfile({ name: profileName, avatar: '' }); };
-  const handleSchoolSave = (e) => { e.preventDefault(); updateSchoolSettings(school); setSchoolSaved(true); setTimeout(() => setSchoolSaved(false), 3000); };
-  const handlePasswordChange = (e) => {
+  const handleRemoveAvatar = async () => { setAvatarPreview(''); await updateProfile({ name: profileName, avatar: '' }); };
+  const handleSchoolSave = async (e) => { e.preventDefault(); await updateSchoolSettings(school); setSchoolSaved(true); setTimeout(() => setSchoolSaved(false), 3000); };
+  const handlePasswordChange = async (e) => {
     e.preventDefault();
     if (newPassword !== confirmPassword) { setPassMessage('Passwords do not match'); setPassMsgType('error'); return; }
     if (newPassword.length < 6) { setPassMessage('Password must be at least 6 characters'); setPassMsgType('error'); return; }
-    const r = changePassword(user.id, currentPassword, newPassword);
+    const r = await changePassword(user.id, currentPassword, newPassword);
     setPassMessage(r.message); setPassMsgType(r.success ? 'success' : 'error');
     if (r.success) { setCurrentPassword(''); setNewPassword(''); setConfirmPassword(''); }
   };
-  const handleExport = () => { const data = exportAllData(); const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `sms-backup-${new Date().toISOString().split('T')[0]}.json`; a.click(); URL.revokeObjectURL(url); };
-  const handleReset = () => { if (window.confirm('Are you sure? This will delete ALL data and restore defaults. This cannot be undone.')) { if (window.confirm('This is permanent! All students, attendance records, and settings will be lost.')) { setResetting(true); setTimeout(() => { resetAllData(); localStorage.removeItem('sms_itemsPerPage'); localStorage.removeItem('sms_defaultClass'); window.location.reload(); }, 500); } } };
+  const handleExport = async () => { const data = await exportAllData(); const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `sms-backup-${new Date().toISOString().split('T')[0]}.json`; a.click(); URL.revokeObjectURL(url); };
+  const handleReset = async () => { if (window.confirm('Are you sure? This will delete ALL data and restore defaults. This cannot be undone.')) { if (window.confirm('This is permanent! All students, attendance records, and settings will be lost.')) { setResetting(true); await resetAllData(); localStorage.removeItem('sms_itemsPerPage'); localStorage.removeItem('sms_defaultClass'); window.location.reload(); } } };
 
   const inputClass = "form-input w-full";
   const labelClass = "form-label";

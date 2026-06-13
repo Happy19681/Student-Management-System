@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getClasses, getAttendanceByClassAndDate, markAttendance } from '../data/db';
+import { getClasses, getAttendanceByClassAndDate, markAttendance, deleteAttendance } from '../data/db';
 
 export default function Attendance() {
   const [classes, setClasses] = useState([]);
@@ -9,23 +9,29 @@ export default function Attendance() {
   const [saved, setSaved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => { setClasses(getClasses()); }, []);
+  useEffect(() => { (async () => setClasses(await getClasses()))(); }, []);
 
-  const loadAttendance = () => { if (!selectedClass || !date) return; setSaved(false); setAttendanceData(getAttendanceByClassAndDate(selectedClass, date)); };
+  const loadAttendance = async () => { if (!selectedClass || !date) return; setSaved(false); setAttendanceData(await getAttendanceByClassAndDate(selectedClass, date)); };
   useEffect(() => { loadAttendance(); }, [selectedClass, date]);
 
   const setStatus = (studentId, status) => setAttendanceData(prev => prev.map(s => s.id === studentId ? { ...s, attendanceStatus: status } : s));
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setSubmitting(true);
-    markAttendance(attendanceData.map(s => ({ studentId: s.id, studentName: s.name, class: selectedClass, date, status: s.attendanceStatus || 'Absent' })));
-    setTimeout(() => { setSubmitting(false); setSaved(true); setTimeout(() => setSaved(false), 3000); }, 400);
+    await markAttendance(attendanceData.map(s => ({ studentId: s.id, studentName: s.name, class: selectedClass, date, status: s.attendanceStatus || 'Absent' })));
+    setSubmitting(false); setSaved(true); setTimeout(() => setSaved(false), 3000);
   };
 
   const presentCount = attendanceData.filter(s => s.attendanceStatus === 'Present').length;
   const absentCount = attendanceData.filter(s => s.attendanceStatus === 'Absent').length;
   const lateCount = attendanceData.filter(s => s.attendanceStatus === 'Late').length;
   const unmarkedCount = attendanceData.filter(s => !s.attendanceStatus).length;
+
+  const handleClearAttendance = async (studentId, attendanceId) => {
+    if (!attendanceId) return;
+    await deleteAttendance(attendanceId);
+    await loadAttendance();
+  };
 
   const btnClass = (status, current) =>
     `inline-flex items-center gap-2 px-3 py-[0.3rem] text-[0.8rem] rounded-[6px] font-semibold cursor-pointer transition-all duration-200 ${
@@ -89,6 +95,9 @@ export default function Attendance() {
                           <button className={btnClass('Present', s.attendanceStatus)} onClick={() => setStatus(s.id, 'Present')}>Present</button>
                           <button className={btnClass('Absent', s.attendanceStatus)} onClick={() => setStatus(s.id, 'Absent')}>Absent</button>
                           <button className={btnClass('Late', s.attendanceStatus)} onClick={() => setStatus(s.id, 'Late')}>Late</button>
+                          {s.attendanceStatus && (
+                            <button className="inline-flex items-center gap-2 px-3 py-[0.3rem] text-[0.8rem] rounded-[6px] font-semibold cursor-pointer transition-all duration-200 bg-transparent border border-border text-text-secondary hover:border-danger hover:text-danger hover:bg-danger-bg" onClick={() => handleClearAttendance(s.id, s.attendanceId)}>Clear</button>
+                          )}
                         </div>
                       </td>
                     </tr>

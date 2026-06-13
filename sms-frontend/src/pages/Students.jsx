@@ -14,7 +14,7 @@ export default function Students() {
   const [form, setForm] = useState(emptyForm);
   const [confirmDelete, setConfirmDelete] = useState(null);
 
-  const load = () => { setStudents(getStudents()); setClasses(getClasses()); };
+  const load = async () => { setStudents(await getStudents()); setClasses(await getClasses()); };
   useEffect(() => { load(); }, []);
 
   const filtered = students.filter(s => {
@@ -25,8 +25,8 @@ export default function Students() {
 
   const openAdd = () => { setEditingId(null); setForm(emptyForm); setModalOpen(true); };
   const openEdit = (s) => { setEditingId(s.id); setForm({ name: s.name, gender: s.gender, dob: s.dob, class: s.class, parentPhone: s.parentPhone, address: s.address }); setModalOpen(true); };
-  const handleSave = (e) => { e.preventDefault(); editingId ? updateStudent(editingId, form) : addStudent(form); setModalOpen(false); load(); };
-  const handleDelete = (id) => { deleteStudent(id); setConfirmDelete(null); load(); };
+  const handleSave = async (e) => { e.preventDefault(); editingId ? await updateStudent(editingId, form) : await addStudent(form); setModalOpen(false); await load(); };
+  const handleDelete = async (id) => { await deleteStudent(id); setConfirmDelete(null); await load(); };
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   return (
